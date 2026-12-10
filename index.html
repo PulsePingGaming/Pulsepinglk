@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070709">
+  <meta name="description" content="PulsePing LK — tune your Android connection, take control of your ping, and get back in the game.">
+  <title>PulsePing LK — Pulse Everywhere</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #070709;
+      --panel: #110b0e;
+      --panel-raised: #160d11;
+      --red: #ff1744;
+      --red-soft: #ff526f;
+      --green: #00e676;
+      --white: #f7f3f4;
+      --muted: #9c9095;
+      --line: rgba(255, 255, 255, .09);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 79% 9%, rgba(116, 10, 34, .15), transparent 34rem),
+        radial-gradient(ellipse at 3% 39%, rgba(255, 23, 68, .055), transparent 32rem),
+        var(--ink);
+      color: var(--white);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .mono { font-family: var(--mono); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--red-soft);
+      font: 700 .7rem/1.2 var(--mono);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
+
+    .site-header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      border-bottom: 1px solid rgba(255,255,255,.055);
+      background: rgba(7, 7, 9, .82);
+      backdrop-filter: blur(18px);
+    }
+    .nav {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 850; letter-spacing: -.045em; }
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      aspect-ratio: 1;
+      place-items: center;
+      color: var(--red);
+      border: 1px solid rgba(255,23,68,.52);
+      border-radius: 9px;
+      background: rgba(255,23,68,.08);
+      box-shadow: 0 0 22px rgba(255,23,68,.16), inset 0 0 14px rgba(255,23,68,.09);
+    }
+    .brand-name { font-size: .98rem; }
+    .brand-name span { color: var(--red); }
+    .nav-links { display: flex; align-items: center; gap: 28px; color: #b6aeb1; font-size: .82rem; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover { color: var(--white); }
+
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: var(--red);
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 850;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      box-shadow: 0 0 25px rgba(255,23,68,.22);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #ff3158; box-shadow: 0 0 34px rgba(255,23,68,.38); }
+    .button:focus-visible, .nav-links a:focus-visible, .tab:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+    .button-small { min-height: 38px; padding-inline: 15px; font-size: .68rem; border-radius: 7px; }
+    .button svg { width: 16px; height: 16px; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+      align-items: center;
+      gap: 34px;
+      min-height: 630px;
+      padding-block: 74px 76px;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      inset: 5% -14% 0 auto;
+      width: 60%;
+      content: "";
+      background: radial-gradient(ellipse, rgba(255,23,68,.09), transparent 67%);
+      pointer-events: none;
+    }
+    .hero-copy { position: relative; z-index: 1; }
+    .live-label { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 20px; color: #d7cbd0; font: 600 .68rem var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(0,230,118,.8); animation: blink 1.5s ease-in-out infinite; }
+    h1 { max-width: 700px; margin: 0; font-size: clamp(2.7rem, 6vw, 5rem); line-height: .98; font-weight: 900; letter-spacing: -.075em; }
+    h1 .accent { color: var(--red); text-shadow: 0 0 34px rgba(255,23,68,.2); }
+    .hero-description { max-width: 470px; margin: 22px 0 0; color: #b1a6aa; font-size: 1rem; line-height: 1.75; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 6px;
+      background: rgba(255,255,255,.025);
+      color: #d9d1d4;
+      font: 600 .62rem var(--mono);
+      letter-spacing: .025em;
+    }
+    .badge-safe { color: var(--green); border-color: rgba(0,230,118,.2); background: rgba(0,230,118,.035); }
+    .badge-mark { color: var(--green); }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin-top: 28px; }
+    .download-main { animation: cta-pulse 2.8s ease-in-out infinite; }
+    .file-details { color: #8f8589; font: .67rem var(--mono); letter-spacing: .025em; }
+    .file-details strong { color: #d6cdd0; font-weight: 600; }
+
+    .reactor-wrap { position: relative; min-height: 430px; display: grid; place-items: center; }
+    .reactor-glow { position: absolute; width: min(90%, 410px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,23,68,.13), rgba(255,23,68,.035) 44%, transparent 70%); filter: blur(13px); }
+    #reactor { position: relative; width: min(100%, 470px); height: auto; aspect-ratio: 1; }
+    .reactor-label {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px;
+      background: rgba(13,10,12,.82);
+      color: #cfc5c9;
+      font: .62rem var(--mono);
+      letter-spacing: .06em;
+      backdrop-filter: blur(10px);
+    }
+    .reactor-label.top { top: 15%; right: 0; }
+    .reactor-label.bottom { bottom: 12%; left: 0; }
+    .label-value { color: var(--green); }
+
+    .ecg-divider { display: block; width: 100%; height: 35px; overflow: visible; }
+    .ecg-divider path { fill: none; stroke: rgba(255,23,68,.65); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-dasharray: 9 10; animation: trace 14s linear infinite; }
+    .ecg-divider .ecg-glow { stroke: rgba(255,23,68,.18); stroke-width: 7; filter: blur(4px); }
+    section.content-section { padding-block: 88px; }
+    .section-heading { max-width: 630px; margin-bottom: 35px; }
+    .section-heading h2 { margin: 13px 0 0; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.04; letter-spacing: -.065em; }
+    .section-heading p { max-width: 540px; margin: 14px 0 0; color: var(--muted); line-height: 1.7; font-size: .94rem; }
+
+    .simulator-section { padding-top: 8px !important; }
+    .simulator {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 28px;
+      padding: 30px;
+      border: 1px solid rgba(255,23,68,.2);
+      border-radius: 15px;
+      background:
+        linear-gradient(110deg, rgba(255,23,68,.08), transparent 48%),
+        var(--panel);
+      box-shadow: inset 0 1px rgba(255,255,255,.025), 0 20px 70px rgba(0,0,0,.2);
+    }
+    .simulator::after { position: absolute; width: 240px; height: 240px; top: -150px; right: 20%; content: ""; border: 1px solid rgba(255,23,68,.09); border-radius: 50%; box-shadow: 0 0 0 22px rgba(255,23,68,.025), 0 0 0 44px rgba(255,23,68,.018); pointer-events: none; }
+    .simulator-copy h3 { margin: 0; font-size: 1.4rem; letter-spacing: -.04em; }
+    .simulator-copy p { margin: 9px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.6; }
+    .ping-display { display: flex; align-items: center; gap: clamp(10px, 2.5vw, 26px); margin-top: 21px; }
+    .ping-value { min-width: 82px; }
+    .ping-value strong { display: block; color: #ff7b91; font: 750 clamp(1.7rem, 4vw, 2.5rem)/1 var(--mono); letter-spacing: -.08em; }
+    .ping-value.good strong { color: var(--green); }
+    .ping-value span { display: block; margin-top: 7px; color: #8d8287; font: .58rem var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .ping-arrow { color: var(--red); font-size: 1.25rem; }
+    .simulator-control { z-index: 1; min-width: 148px; }
+    .simulator-control .button { width: 100%; }
+    .sim-status { display: block; min-height: 16px; margin-top: 10px; color: #8e8488; text-align: center; font: .58rem var(--mono); }
+
+    .suite-section { position: relative; }
+    .suite-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .tab {
+      min-height: 146px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 70%), var(--panel);
+      color: #a99da2;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease, color .2s ease;
+    }
+    .tab:hover { transform: translateY(-3px); border-color: rgba(255,23,68,.32); color: var(--white); }
+    .tab[aria-selected="true"] { border-color: rgba(255,23,68,.63); background: linear-gradient(145deg, rgba(255,23,68,.12), transparent 76%), var(--panel); color: var(--white); box-shadow: inset 0 0 30px rgba(255,23,68,.045), 0 8px 30px rgba(0,0,0,.18); }
+    .tab-number { color: var(--red); font: .68rem var(--mono); }
+    .tab-title { max-width: 180px; font-size: .84rem; line-height: 1.35; font-weight: 800; letter-spacing: -.015em; }
+    .tab-arrow { position: absolute; top: 16px; right: 17px; font-size: .9rem; opacity: .5; }
+    .tab-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 25px;
+      min-height: 150px;
+      margin-top: 13px;
+      padding: 25px 28px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(17,11,14,.62);
+    }
+    .tab-panel h3 { margin: 0; font-size: 1.05rem; letter-spacing: -.03em; }
+    .tab-panel p { max-width: 650px; margin: 8px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.7; }
+    .panel-index { color: rgba(255,23,68,.2); font: 800 2.7rem var(--mono); letter-spacing: -.1em; }
+
+    .install-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; counter-reset: step; }
+    .install-card {
+      position: relative;
+      min-height: 188px;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel);
+      counter-increment: step;
+    }
+    .install-card::before { content: "0" counter(step); color: var(--red); font: .72rem var(--mono); letter-spacing: .08em; }
+    .install-card h3 { margin: 25px 0 8px; font-size: 1rem; letter-spacing: -.025em; }
+    .install-card p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.65; }
+    .install-card a { color: var(--red-soft); text-decoration: underline; text-underline-offset: 3px; }
+
+    .closing-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 25px;
+      margin-block: 20px 80px;
+      padding: 28px 30px;
+      border: 1px solid rgba(255,23,68,.19);
+      border-radius: 12px;
+      background: linear-gradient(100deg, rgba(255,23,68,.09), transparent 70%), #0d090b;
+    }
+    .closing-cta h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); letter-spacing: -.055em; }
+    .closing-cta p { margin: 7px 0 0; color: var(--muted); font-size: .82rem; }
+    footer { border-top: 1px solid rgba(255,255,255,.07); }
+    .footer-inner { min-height: 77px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: #81777b; font: .67rem var(--mono); }
+    .footer-inner strong { color: #c3b9bd; font-weight: 600; }
+    .footer-note { color: #655b5f; }
+
+    @keyframes blink { 50% { opacity: .38; box-shadow: 0 0 3px rgba(0,230,118,.5); } }
+    @keyframes cta-pulse { 0%, 100% { box-shadow: 0 0 20px rgba(255,23,68,.2); } 50% { box-shadow: 0 0 31px rgba(255,23,68,.4); } }
+    @keyframes trace { to { stroke-dashoffset: -380; } }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); gap: 12px; min-height: 570px; }
+      .reactor-wrap { min-height: 360px; }
+      .suite-tabs { grid-template-columns: repeat(2, 1fr); }
+      .tab { min-height: 122px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 34px, 480px); }
+      .nav { min-height: 64px; }
+      .nav-links { display: none; }
+      .hero { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: auto; padding-block: 58px 42px; }
+      h1 { max-width: 540px; font-size: clamp(2.65rem, 12vw, 4rem); }
+      .hero-description { max-width: 420px; font-size: .91rem; }
+      .badges { gap: 7px; margin-top: 20px; }
+      .badge { padding: 7px 8px; font-size: .56rem; }
+      .hero-actions { align-items: flex-start; flex-direction: column; gap: 12px; margin-top: 22px; }
+      .hero-actions .button { width: 100%; }
+      .reactor-wrap { min-height: unset; width: min(100%, 390px); align-self: center; margin-top: 6px; }
+      .reactor-label.top { top: 13%; right: -1%; }
+      .reactor-label.bottom { bottom: 10%; left: -1%; }
+      .ecg-divider { height: 24px; }
+      section.content-section { padding-block: 63px; }
+      .section-heading { margin-bottom: 25px; }
+      .section-heading p { font-size: .87rem; }
+      .simulator { grid-template-columns: 1fr; gap: 24px; padding: 22px; }
+      .simulator-control { width: 100%; }
+      .simulator-control .button { width: 100%; }
+      .suite-tabs { gap: 8px; }
+      .tab { min-height: 116px; padding: 14px; }
+      .tab-title { font-size: .75rem; }
+      .tab-panel { min-height: 142px; gap: 12px; padding: 20px; }
+      .panel-index { font-size: 2rem; }
+      .install-grid { grid-template-columns: 1fr; gap: 9px; }
+      .install-card { min-height: 0; padding: 19px; }
+      .install-card h3 { margin-top: 15px; }
+      .closing-cta { align-items: flex-start; flex-direction: column; margin-block: 4px 55px; padding: 23px; }
+      .footer-inner { min-height: 76px; flex-wrap: wrap; padding-block: 17px; }
+      .footer-note { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="PulsePing LK home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M3 12h4l2.2-6 4.1 12 2.2-6H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name">PULSE<span>PING</span> LK</span>
+      </a>
+      <div class="nav-links">
+        <a href="#suite">Esports suite</a>
+        <a href="#install">How to install</a>
+      </div>
+      <a class="button button-small" href="https://github.com/hirunjayalth-bot/Pulseping-/releases/download/v1.0/pulseping-signed.apk" aria-label="Get PulsePing APK">
+        GET APK
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <div class="live-label"><span class="live-dot" aria-hidden="true"></span> PULSE EVERYWHERE / BUILD 1.0</div>
+        <h1>ELIMINATE 999+ PING SPIKES. <span class="accent">DOMINATE EVERY MATCH.</span></h1>
+        <p class="hero-description">Your connection is part of your loadout. Fine-tune your Android network and get back to the game with PulsePing LK.</p>
+        <div class="badges" aria-label="App highlights">
+          <span class="badge badge-safe"><span class="badge-mark" aria-hidden="true">✓</span> 0% BAN RISK · NO-VPN</span>
+          <span class="badge"><span class="badge-mark" aria-hidden="true">⌁</span> SL 4G/5G OPTIMIZED</span>
+          <span class="badge"><span class="badge-mark" aria-hidden="true">◎</span> ANDROID 8.0+</span>
+        </div>
+        <div class="hero-actions">
+          <a class="button download-main" href="https://github.com/hirunjayalth-bot/Pulseping-/releases/download/v1.0/pulseping-signed.apk">
+            GET APK (v1.0)
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <span class="file-details"><strong>v1.0</strong> &bull; 4.65 MB &bull; Direct Signed APK</span>
+        </div>
+      </div>
+
+      <div class="reactor-wrap" aria-label="Animated PulsePing heartbeat reactor visualization">
+        <div class="reactor-glow" aria-hidden="true"></div>
+        <canvas id="reactor" aria-hidden="true"></canvas>
+        <div class="reactor-label top"><span class="live-dot" aria-hidden="true"></span> NETWORK SCAN <span class="label-value">ACTIVE</span></div>
+        <div class="reactor-label bottom"><span>CORE PULSE</span><span class="label-value">27 ms</span></div>
+      </div>
+    </div>
+
+    <div class="wrap" aria-hidden="true">
+      <svg class="ecg-divider" viewBox="0 0 1200 35" preserveAspectRatio="none">
+        <path class="ecg-glow" d="M0 18h380l14-1 8-4 8 10 13-22 14 29 12-15 10 3h741"/>
+        <path d="M0 18h380l14-1 8-4 8 10 13-22 14 29 12-15 10 3h741"/>
+      </svg>
+    </div>
+
+    <section class="content-section simulator-section wrap" aria-labelledby="sim-title">
+      <div class="section-heading">
+        <span class="eyebrow">Live connection check</span>
+        <h2 id="sim-title">Feel the difference.</h2>
+        <p>Run a quick visual demo and see what a cleaner connection can look like. Your actual ping depends on your network and location.</p>
+      </div>
+      <div class="simulator">
+        <div class="simulator-copy">
+          <h3>START PULSE</h3>
+          <p>Initialize the PulsePing connection simulator.</p>
+          <div class="ping-display" aria-live="polite" aria-atomic="true">
+            <div class="ping-value" id="before-value"><strong>184 ms</strong><span>Before</span></div>
+            <span class="ping-arrow" aria-hidden="true">→</span>
+            <div class="ping-value good" id="after-value"><strong>27 ms</strong><span>Optimized demo</span></div>
+          </div>
+        </div>
+        <div class="simulator-control">
+          <button class="button" id="pulse-button" type="button">START PULSE <span aria-hidden="true">↗</span></button>
+          <span class="sim-status" id="sim-status" role="status">DEMO · NOT A LIVE NETWORK TEST</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap" aria-hidden="true">
+      <svg class="ecg-divider" viewBox="0 0 1200 35" preserveAspectRatio="none">
+        <path class="ecg-glow" d="M0 17h175l12 1 9-5 8 10 12-21 14 28 11-13 12 1h390l15 1 8-5 8 10 13-21 14 28 12-14 11 1h466"/>
+        <path d="M0 17h175l12 1 9-5 8 10 12-21 14 28 11-13 12 1h390l15 1 8-5 8 10 13-21 14 28 12-14 11 1h466"/>
+      </svg>
+    </div>
+
+    <section class="content-section suite-section wrap" id="suite" aria-labelledby="suite-title">
+      <div class="section-heading">
+        <span class="eyebrow">Four tools. One loadout.</span>
+        <h2 id="suite-title">Your esports suite.</h2>
+        <p>Tap a system to explore the toolkit designed to put your Android setup in your hands.</p>
+      </div>
+      <div class="suite-tabs" role="tablist" aria-label="PulsePing esports suite">
+        <button class="tab" id="tab-1" role="tab" aria-selected="true" aria-controls="suite-panel" tabindex="0" data-title="Z-PINGER ENGINE" data-description="A focused connection toolkit to help you monitor latency, refresh your network session, and keep an eye on connection stability." data-index="01">
+          <span class="tab-number">01 / SYSTEM</span><span class="tab-title">01. Z-PINGER ENGINE</span><span class="tab-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="tab" id="tab-2" role="tab" aria-selected="false" aria-controls="suite-panel" tabindex="-1" data-title="ROG BOOST COCKPIT" data-description="A quick-access control cockpit for your gaming sessions. Keep essential network actions together, without digging through settings." data-index="02">
+          <span class="tab-number">02 / SYSTEM</span><span class="tab-title">02. ROG BOOST COCKPIT</span><span class="tab-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="tab" id="tab-3" role="tab" aria-selected="false" aria-controls="suite-panel" tabindex="-1" data-title="AUTO DEVICE SENSI" data-description="Keep your device setup close at hand with practical sensitivity tools made for tuning your personal feel between matches." data-index="03">
+          <span class="tab-number">03 / SYSTEM</span><span class="tab-title">03. AUTO DEVICE SENSI</span><span class="tab-arrow" aria-hidden="true">↗</span>
+        </button>
+        <button class="tab" id="tab-4" role="tab" aria-selected="false" aria-controls="suite-panel" tabindex="-1" data-title="DNS SPEED SCANNER" data-description="Scan available DNS options and compare response times, so you can make an informed choice for your connection." data-index="04">
+          <span class="tab-number">04 / SYSTEM</span><span class="tab-title">04. DNS SPEED SCANNER</span><span class="tab-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+      <div class="tab-panel" id="suite-panel" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+        <div><h3 id="panel-title">Z-PINGER ENGINE</h3><p id="panel-description">A focused connection toolkit to help you monitor latency, refresh your network session, and keep an eye on connection stability.</p></div>
+        <span class="panel-index" id="panel-index" aria-hidden="true">01</span>
+      </div>
+    </section>
+
+    <div class="wrap" aria-hidden="true">
+      <svg class="ecg-divider" viewBox="0 0 1200 35" preserveAspectRatio="none">
+        <path class="ecg-glow" d="M0 18h520l15-1 8-4 8 10 12-22 14 29 12-14 12 2h599"/>
+        <path d="M0 18h520l15-1 8-4 8 10 12-22 14 29 12-14 12 2h599"/>
+      </svg>
+    </div>
+
+    <section class="content-section wrap" id="install" aria-labelledby="install-title">
+      <div class="section-heading">
+        <span class="eyebrow">Three steps to game time</span>
+        <h2 id="install-title">How to install.</h2>
+        <p>Get the signed APK from the official GitHub release and set it up on your Android device.</p>
+      </div>
+      <div class="install-grid">
+        <article class="install-card">
+          <h3>Download the APK</h3>
+          <p>Tap <a href="https://github.com/hirunjayalth-bot/Pulseping-/releases/download/v1.0/pulseping-signed.apk">GET APK</a> to download the v1.0 signed installer.</p>
+        </article>
+        <article class="install-card">
+          <h3>Allow installation</h3>
+          <p>If prompted, allow your browser or file manager to install apps from this source in Android settings.</p>
+        </article>
+        <article class="install-card">
+          <h3>Install &amp; launch</h3>
+          <p>Open the downloaded APK, follow the installer prompts, and launch PulsePing LK.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="wrap closing-cta">
+      <div>
+        <h2>Your next match starts here.</h2>
+        <p>PulsePing LK v1.0 · Android 8.0+</p>
+      </div>
+      <a class="button" href="https://github.com/hirunjayalth-bot/Pulseping-/releases/download/v1.0/pulseping-signed.apk">
+        GET APK (v1.0)
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner wrap">
+      <span><strong>PulsePing LK</strong> &copy; 2026</span>
+      <span class="footer-note">PULSE EVERYWHERE. PLAY WITHOUT LIMITS.</span>
+      <a href="#top">BACK TO TOP ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("reactor");
+      const context = canvas.getContext("2d");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0;
+      let height = 0;
+      let frame = 0;
+
+      function resizeReactor() {
+        const bounds = canvas.getBoundingClientRect();
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        width = bounds.width;
+        height = bounds.height;
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        if (reducedMotion) drawReactor(0);
+      }
+
+      function drawReactor(time) {
+        if (!width || !height) return;
+        const cx = width / 2;
+        const cy = height / 2;
+        const scale = Math.min(width, height) / 2;
+        const phase = reducedMotion ? 0 : time * 0.00022;
+        context.clearRect(0, 0, width, height);
+
+        const glow = context.createRadialGradient(cx, cy, scale * .08, cx, cy, scale * .81);
+        glow.addColorStop(0, "rgba(255,23,68,0.12)");
+        glow.addColorStop(.55, "rgba(255,23,68,0.035)");
+        glow.addColorStop(1, "rgba(255,23,68,0)");
+        context.fillStyle = glow;
+        context.fillRect(0, 0, width, height);
+
+        [0.81, 0.68, 0.53, 0.37].forEach((radius, index) => {
+          context.beginPath();
+          context.arc(cx, cy, scale * radius, 0, Math.PI * 2);
+          context.strokeStyle = index === 0 ? "rgba(255,23,68,.23)" : "rgba(255,255,255,.075)";
+          context.lineWidth = 1;
+          context.setLineDash(index === 1 ? [2, 7] : []);
+          context.stroke();
+          context.setLineDash([]);
+
+          const direction = index % 2 === 0 ? 1 : -1;
+          const start = phase * direction * (index + 1);
+          context.beginPath();
+          context.arc(cx, cy, scale * radius, start, start + Math.PI * (index === 0 ? .43 : .22));
+          context.strokeStyle = index === 0 ? "rgba(255,23,68,.86)" : "rgba(255,82,111,.6)";
+          context.lineWidth = index === 0 ? 2 : 1.5;
+          context.shadowColor = "#ff1744";
+          context.shadowBlur = 12;
+          context.stroke();
+          context.shadowBlur = 0;
+        });
+
+        for (let i = 0; i < 48; i++) {
+          const angle = (i / 48) * Math.PI * 2;
+          const inner = scale * .84;
+          const outer = inner + (i % 4 === 0 ? 8 : 4);
+          context.beginPath();
+          context.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+          context.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+          context.strokeStyle = i % 4 === 0 ? "rgba(255,82,111,.65)" : "rgba(255,255,255,.2)";
+          context.lineWidth = 1;
+          context.stroke();
+        }
+
+        const beat = reducedMotion ? 0 : Math.pow(Math.max(0, Math.sin(time * .004)), 10);
+        const coreRadius = scale * (.21 + beat * .025);
+        const coreGlow = context.createRadialGradient(cx, cy, 1, cx, cy, coreRadius * 1.8);
+        coreGlow.addColorStop(0, `rgba(255,23,68,${.18 + beat * .14})`);
+        coreGlow.addColorStop(1, "rgba(255,23,68,0)");
+        context.fillStyle = coreGlow;
+        context.beginPath();
+        context.arc(cx, cy, coreRadius * 1.8, 0, Math.PI * 2);
+        context.fill();
+        context.beginPath();
+        context.arc(cx, cy, coreRadius, 0, Math.PI * 2);
+        context.fillStyle = "rgba(17,11,14,.92)";
+        context.fill();
+        context.strokeStyle = `rgba(255,23,68,${.48 + beat * .4})`;
+        context.lineWidth = 1.2;
+        context.stroke();
+
+        context.save();
+        context.beginPath();
+        context.rect(cx - scale * .32, cy - scale * .12, scale * .64, scale * .24);
+        context.clip();
+        context.beginPath();
+        context.moveTo(cx - scale * .34, cy);
+        context.lineTo(cx - scale * .18, cy);
+        context.lineTo(cx - scale * .12, cy - scale * .07);
+        context.lineTo(cx - scale * .045, cy + scale * .095);
+        context.lineTo(cx + scale * .025, cy - scale * .14);
+        context.lineTo(cx + scale * .09, cy + scale * .045);
+        context.lineTo(cx + scale * .14, cy);
+        context.lineTo(cx + scale * .34, cy);
+        context.strokeStyle = "#ff526f";
+        context.lineWidth = 2;
+        context.lineJoin = "round";
+        context.shadowColor = "#ff1744";
+        context.shadowBlur = 12;
+        context.stroke();
+        context.restore();
+
+        context.fillStyle = "rgba(255,255,255,.65)";
+        context.font = `600 ${Math.max(8, scale * .043)}px ${getComputedStyle(document.body).fontFamily}`;
+        context.textAlign = "center";
+        context.fillText("PULSE CORE", cx, cy + scale * .3);
+        if (!reducedMotion) frame = requestAnimationFrame(drawReactor);
+      }
+
+      const observer = new ResizeObserver(resizeReactor);
+      observer.observe(canvas);
+      resizeReactor();
+      if (!reducedMotion) frame = requestAnimationFrame(drawReactor);
+
+      const pulseButton = document.getElementById("pulse-button");
+      const status = document.getElementById("sim-status");
+      const before = document.getElementById("before-value");
+      const after = document.getElementById("after-value");
+      let simTimer;
+      pulseButton.addEventListener("click", () => {
+        window.clearTimeout(simTimer);
+        pulseButton.disabled = true;
+        pulseButton.textContent = "SCANNING...";
+        status.textContent = "SIMULATING CONNECTION CHECK...";
+        before.querySelector("strong").textContent = "184 ms";
+        after.querySelector("strong").textContent = "— ms";
+        simTimer = window.setTimeout(() => {
+          after.querySelector("strong").textContent = "27 ms";
+          status.textContent = "DEMO COMPLETE · RESULTS ARE ILLUSTRATIVE";
+          pulseButton.innerHTML = 'RUN AGAIN <span aria-hidden="true">↗</span>';
+          pulseButton.disabled = false;
+        }, reducedMotion ? 0 : 1100);
+      });
+
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panel = document.getElementById("suite-panel");
+      const panelTitle = document.getElementById("panel-title");
+      const panelDescription = document.getElementById("panel-description");
+      const panelIndex = document.getElementById("panel-index");
+
+      function selectTab(tab, moveFocus) {
+        tabs.forEach((item) => {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        panel.setAttribute("aria-labelledby", tab.id);
+        panelTitle.textContent = tab.dataset.title;
+        panelDescription.textContent = tab.dataset.description;
+        panelIndex.textContent = tab.dataset.index;
+        if (moveFocus) tab.focus();
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(tab, false));
+        tab.addEventListener("keydown", (event) => {
+          let nextIndex;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % tabs.length;
+          if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + tabs.length) % tabs.length;
+          if (event.key === "Home") nextIndex = 0;
+          if (event.key === "End") nextIndex = tabs.length - 1;
+          if (nextIndex !== undefined) {
+            event.preventDefault();
+            selectTab(tabs[nextIndex], true);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
